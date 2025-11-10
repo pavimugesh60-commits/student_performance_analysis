@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎓 Student Performance Prediction</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #eaf3fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        form {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 380px;
+            text-align: center;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        label {
+            font-weight: 600;
+            margin-top: 10px;
+            display: block;
+            text-align: left;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        #chartContainer {
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <form action="/predict" method="POST" id="predictForm">
+        <h2>🎓 Student Score Predictor</h2>
+
+        <label>Gender</label>
+        <input type="text" name="gender" placeholder="male / female" required>
+
+        <label>Race/Ethnicity</label>
+        <input type="text" name="race" placeholder="group A / group B..." required>
+
+        <label>Parental Education</label>
+        <input type="text" name="parental" placeholder="bachelor's degree" required>
+
+        <label>Lunch</label>
+        <input type="text" name="lunch" placeholder="standard / free/reduced" required>
+
+        <label>Test Preparation Course</label>
+        <input type="text" name="test_prep" placeholder="none / completed" required>
+
+        <button type="submit">Predict</button>
+
+        {% if prediction %}
+        <div class="result">{{ prediction }}</div>
+
+        <div id="chartContainer">
+            <canvas id="scoreChart"></canvas>
+        </div>
+
+        <script>
+            const predictionText = "{{ prediction }}";
+            const score = parseFloat(predictionText.replace(/[^0-9.]/g, ""));
+            if (!isNaN(score)) {
+                document.getElementById("chartContainer").style.display = "block";
+
+                const ctx = document.getElementById('scoreChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Predicted Score'],
+                        datasets: [{
+                            label: 'Average Score (out of 100)',
+                            data: [score],
+                            backgroundColor: score >= 80 ? '#4CAF50' : score >= 60 ? '#FFC107' : '#F44336'
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        </script>
+        {% endif %}
+    </form>
+</body>
+</html>
